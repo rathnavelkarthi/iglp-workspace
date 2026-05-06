@@ -1,65 +1,137 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Clock3, ListChecks, FolderUp, Search, Image, Receipt } from "lucide-react";
+import { PageEnter } from "@/components/motion";
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen flex flex-col">
+      {/* Top nav — glass */}
+      <header className="glass-header sticky top-0 z-30">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="inline-block size-2.5 rounded-full bg-[var(--color-brand-400)] shadow-[0_0_8px_var(--color-brand-400)]" />
+            <span className="font-mono text-sm tracking-tight text-white/90">
+              iglp / workspace
+            </span>
+          </div>
+          <nav className="flex items-center gap-3 sm:gap-6 text-sm text-white/70">
+            <Link
+              href="/login"
+              className="hover:text-white transition-colors hidden sm:inline"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              Sign in
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-brand-500)] hover:bg-[var(--color-brand-400)] px-3 py-1.5 text-white text-sm font-medium transition-colors shadow-lg"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Enter workspace
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+      </header>
+
+      {/* Hero */}
+      <section className="relative flex-1 flex items-center bg-grid">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-24 md:py-32 w-full">
+          <PageEnter className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-brand-300)] mb-6">
+              <span className="inline-block size-1.5 rounded-full bg-[var(--color-brand-400)] animate-pulse shadow-[0_0_6px_var(--color-brand-400)]" />
+              Internal · IGLP team only
+            </p>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl leading-[1.05] text-white drop-shadow-md">
+              The quiet workspace
+              <br />
+              <span className="italic text-white/65">
+                where the team gets things done.
+              </span>
+            </h1>
+            <p className="mt-6 text-base sm:text-lg text-white/60 max-w-xl leading-relaxed">
+              Attendance, tasks, research, media, expenses and real-time chat —
+              all in one place for the IGLP team.
+            </p>
+            <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+              <Link
+                href="/login"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--color-brand-600)] hover:bg-[var(--color-brand-500)] px-5 py-2.5 text-white font-medium transition-colors shadow-lg"
+              >
+                Sign in with email
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                href="/api/health"
+                className="text-sm text-white/45 hover:text-white/75 font-mono transition-colors text-center sm:text-left"
+              >
+                /api/health
+              </Link>
+            </div>
+          </PageEnter>
+
+          {/* Feature grid */}
+          <div className="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-w-3xl">
+            <Feature
+              icon={<Clock3 className="size-4" />}
+              title="Attendance"
+              body="Clock in, clock out. Honest hours, visible to admin."
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Feature
+              icon={<ListChecks className="size-4" />}
+              title="Weekly tasks"
+              body="Assigned Monday. Moved across the kanban through the week."
+            />
+            <Feature
+              icon={<FolderUp className="size-4" />}
+              title="Deliverables"
+              body="PDFs, research, markdown — attached to the task they belong to."
+            />
+            <Feature
+              icon={<Search className="size-4" />}
+              title="Research"
+              body="Gemini-powered deep research reports, saved and searchable."
+            />
+            <Feature
+              icon={<Image className="size-4" />}
+              title="Media studio"
+              body="AI image generation, batch runs, and research-to-post."
+            />
+            <Feature
+              icon={<Receipt className="size-4" />}
+              title="Expenses"
+              body="OCR receipt scanning, submission, and admin approval."
+            />
+          </div>
         </div>
-      </main>
+      </section>
+
+      <footer className="glass-header">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 h-12 flex items-center justify-between text-xs text-white/40">
+          <span className="font-mono">© IGLP · internal build</span>
+          <span className="font-mono">v0.1.0</span>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+function Feature({
+  icon,
+  title,
+  body,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="glass-panel rounded-xl p-5">
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-[var(--color-brand-300)]">{icon}</span>
+        <span className="text-xs font-mono uppercase tracking-widest text-white/80">
+          {title}
+        </span>
+      </div>
+      <p className="text-sm text-white/50 leading-relaxed">{body}</p>
     </div>
   );
 }
