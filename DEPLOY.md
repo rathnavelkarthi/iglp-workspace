@@ -31,7 +31,7 @@ This application is built with **Next.js 15**, **Supabase**, and **Tailwind CSS*
     *   `SUPABASE_SERVICE_ROLE_KEY`
     *   `RESEND_API_KEY`
     *   `RESEND_FROM_EMAIL`
-    *   `NEXT_PUBLIC_APP_URL` (Set this to your Vercel URL)
+    *   `NEXT_PUBLIC_APP_URL` (Set this to `https://iglp-workspace.vercel.app`)
     *   `CRON_SECRET` (A long random string)
 3.  **Deploy**: Click **Deploy**. Vercel will automatically build and serve your app.
 
