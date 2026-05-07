@@ -1,9 +1,9 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Send } from "lucide-react";
-import { resendInvite } from "@/lib/team/invite";
+import { Send, Trash2 } from "lucide-react";
+import { resendInvite, removeTeammate } from "@/lib/team/invite";
 import { formatDistanceToNow } from "date-fns";
 
 type Member = {
@@ -17,15 +17,37 @@ type Member = {
   is_active: boolean;
 };
 
-export function MemberRow({ member }: { member: Member }) {
+export function MemberRow({
+  member,
+  viewerId,
+}: {
+  member: Member;
+  viewerId: string | null;
+}) {
   const [pending, start] = useTransition();
+  const [confirming, setConfirming] = useState(false);
   const neverSignedIn = !member.last_sign_in_at;
+  const isSelf = viewerId !== null && member.id === viewerId;
 
   const onResend = () => {
     start(async () => {
       const res = await resendInvite(member.id);
       if (res.ok) toast.success(res.message);
       else toast.error(res.message);
+    });
+  };
+
+  const onRemove = () => {
+    if (!confirming) {
+      setConfirming(true);
+      setTimeout(() => setConfirming(false), 3000);
+      return;
+    }
+    start(async () => {
+      const res = await removeTeammate(member.id);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message);
+      setConfirming(false);
     });
   };
 
@@ -68,12 +90,28 @@ export function MemberRow({ member }: { member: Member }) {
         }`}
       >
         <Send className="size-3.5" />
-        {pending
+        {pending && !confirming
           ? "Sending…"
           : neverSignedIn
             ? "Resend invite"
             : "Re-invite"}
       </button>
+      {!isSelf && (
+        <button
+          onClick={onRemove}
+          disabled={pending}
+          title={confirming ? "Click again to confirm" : "Remove member"}
+          className={`inline-flex items-center justify-center gap-1.5 h-8 rounded-md border text-xs font-medium disabled:opacity-50 transition-colors ${
+            confirming
+              ? "px-3 border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950/30 dark:border-red-800 dark:text-red-300"
+              : "size-8 border-[var(--color-border)] text-[var(--color-ink-subtle)] hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:bg-red-950/30"
+          }`}
+          aria-label="Remove member"
+        >
+          <Trash2 className="size-3.5" />
+          {confirming && (pending ? "Removing…" : "Confirm")}
+        </button>
+      )}
     </li>
   );
 }

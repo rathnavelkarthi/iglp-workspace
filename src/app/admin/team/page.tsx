@@ -5,6 +5,9 @@ import { PageEnter } from "@/components/motion";
 
 export default async function TeamPage() {
   const supabase = await createSupabaseServerClient();
+  const {
+    data: { user: viewer },
+  } = await supabase.auth.getUser();
   const { data: members } = await supabase
     .from("profiles")
     .select(
@@ -49,7 +52,7 @@ export default async function TeamPage() {
           ) : (
             <ul className="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden bg-[var(--color-surface)]">
               {members.map((m) => (
-                <MemberRow key={m.id} member={m} />
+                <MemberRow key={m.id} member={m} viewerId={viewer?.id ?? null} />
               ))}
             </ul>
           )}

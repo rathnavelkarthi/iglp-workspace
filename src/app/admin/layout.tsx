@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/session";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { ChatDock } from "@/components/chat-dock/chat-dock";
-import { LayoutDashboard, Users, Clock3, ListChecks, FolderUp, Search, Image, Receipt, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Users, Clock3, ListChecks, FolderUp, Search, Image, Receipt, MessageSquare, Building2, FileText, Award } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -17,6 +17,9 @@ export default async function AdminLayout({
       nav={[
         { href: "/admin", label: "Dashboard", icon: <LayoutDashboard className="size-4" /> },
         { href: "/admin/team", label: "Team", icon: <Users className="size-4" /> },
+        { href: "/admin/clients", label: "Clients", icon: <Building2 className="size-4" /> },
+        { href: "/admin/documents", label: "Documents", icon: <FileText className="size-4" /> },
+        { href: "/admin/certificates", label: "Certificates", icon: <Award className="size-4" /> },
         { href: "/admin/attendance", label: "Attendance", icon: <Clock3 className="size-4" /> },
         { href: "/admin/tasks", label: "Tasks", icon: <ListChecks className="size-4" /> },
         { href: "/admin/chat", label: "Chat", icon: <MessageSquare className="size-4" /> },

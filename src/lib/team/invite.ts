@@ -16,7 +16,7 @@ const DEPARTMENTS = [
   "operations",
 ] as const;
 
-const ROLES = ["admin", "employee"] as const;
+const ROLES = ["admin", "employee", "intern"] as const;
 
 const InviteSchema = z
   .object({
@@ -30,7 +30,7 @@ const InviteSchema = z
       .pipe(z.enum(DEPARTMENTS).optional()),
   })
   .refine(
-    (v) => v.role === "admin" || !!v.department,
+    (v) => v.role !== "employee" || !!v.department,
     { message: "Department is required for employees", path: ["department"] }
   );
 
@@ -68,7 +68,7 @@ export async function inviteTeammate(
   const { error } = await supabase.auth.admin.inviteUserByEmail(email, {
     data: {
       full_name,
-      department: role === "admin" ? null : department || null,
+      department: role === "employee" ? department || null : null,
       role,
       invited_by: admin.id,
     },
@@ -128,4 +128,43 @@ export async function resendInvite(
 
   revalidatePath("/admin/team");
   return { ok: true, message: `Invite resent to ${profile.email}.` };
+}
+
+/**
+ * Admin-only: permanently remove a teammate.
+ * Deletes the auth.users row (cascades to profiles via FK) so the email can be re-invited.
+ * An admin cannot remove themselves.
+ */
+export async function removeTeammate(
+  userId: string
+): Promise<InviteState> {
+  const admin = await requireAdmin();
+
+  if (userId === admin.id) {
+    return { ok: false, message: "You can't remove yourself." };
+  }
+
+  const supabase = createSupabaseAdminClient();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("email")
+    .eq("id", userId)
+    .maybeSingle();
+
+  const { error } = await supabase.auth.admin.deleteUser(userId);
+
+  if (error) {
+    return { ok: false, message: error.message };
+  }
+
+  revalidatePath("/admin/team");
+  revalidatePath("/admin");
+
+  return {
+    ok: true,
+    message: profile?.email
+      ? `Removed ${profile.email}.`
+      : "Member removed.",
+  };
 }

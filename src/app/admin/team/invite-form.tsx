@@ -17,7 +17,7 @@ const DEPARTMENTS = [
 
 export function InviteForm() {
   const [state, action, pending] = useActionState(inviteTeammate, null);
-  const [role, setRole] = useState<"employee" | "admin">("employee");
+  const [role, setRole] = useState<"employee" | "admin" | "intern">("employee");
 
   useEffect(() => {
     if (!state) return;
@@ -51,10 +51,13 @@ export function InviteForm() {
         <select
           name="role"
           value={role}
-          onChange={(e) => setRole(e.target.value as "employee" | "admin")}
+          onChange={(e) =>
+            setRole(e.target.value as "employee" | "admin" | "intern")
+          }
           className="input"
         >
           <option value="employee">Employee</option>
+          <option value="intern">Intern</option>
           <option value="admin">Admin (full access)</option>
         </select>
       </Field>
