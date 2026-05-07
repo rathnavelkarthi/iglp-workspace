@@ -18,29 +18,69 @@ import type {
 /**
  * Loads everything a single dock window needs for one conversation.
  * RLS still applies — non-members get an empty snapshot, never another user's data.
+ *
+ * Membership is verified with a direct conversation_members query rather than
+ * inferring it from the profiles join (which can return null due to RLS gaps,
+ * causing false-negative "not a member" results).
  */
 export async function loadConversationSnapshot(
-  conversationId: string
+  conversationId: string,
 ): Promise<{
   conversation: Conversation | null;
   members: ChatProfile[];
   messages: MessageWithSender[];
   isMember: boolean;
+  error?: string;
 }> {
   const me = await requireUser();
   const parsed = z.string().uuid().safeParse(conversationId);
   if (!parsed.success) {
-    return { conversation: null, members: [], messages: [], isMember: false };
+    return {
+      conversation: null,
+      members: [],
+      messages: [],
+      isMember: false,
+      error: "Invalid conversation id",
+    };
   }
   const supabase = await createSupabaseServerClient();
 
-  const { conversation, members } = await loadConversation(supabase, parsed.data);
-  if (!conversation) {
-    return { conversation: null, members: [], messages: [], isMember: false };
+  // Run the conversation load and the direct membership check in parallel.
+  const [{ conversation, members }, { data: myMembership, error: memberErr }] =
+    await Promise.all([
+      loadConversation(supabase, parsed.data),
+      supabase
+        .from("conversation_members")
+        .select("user_id")
+        .eq("conversation_id", parsed.data)
+        .eq("user_id", me.id)
+        .maybeSingle(),
+    ]);
+
+  if (memberErr) {
+    console.error("[chat] membership check error:", memberErr);
   }
-  const isMember = members.some((m) => m.id === me.id);
+
+  if (!conversation) {
+    return {
+      conversation: null,
+      members: [],
+      messages: [],
+      isMember: false,
+      error: "Conversation not found",
+    };
+  }
+
+  // Use the direct DB check — reliable regardless of profile join RLS state.
+  const isMember = !!myMembership;
   if (!isMember) {
-    return { conversation: null, members: [], messages: [], isMember: false };
+    return {
+      conversation: null,
+      members: [],
+      messages: [],
+      isMember: false,
+      error: "Not a member of this conversation",
+    };
   }
 
   const messages = await loadMessages(supabase, parsed.data);

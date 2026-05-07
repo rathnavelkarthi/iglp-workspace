@@ -14,7 +14,7 @@ type SupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 /** Load conversations the caller can see (member or admin). For admin, pass adminAll=true. */
 export async function loadConversationsForUser(
   supabase: SupabaseClient,
-  userId: string
+  userId: string,
 ): Promise<ConversationListItem[]> {
   // 1) Find the conversations the user belongs to (and the user's own last_read_at).
   const { data: myMemberships } = await supabase
@@ -25,7 +25,10 @@ export async function loadConversationsForUser(
   const ids = (myMemberships ?? []).map((m) => m.conversation_id as string);
   if (ids.length === 0) return [];
   const lastReadByConvo = new Map<string, string>(
-    (myMemberships ?? []).map((m) => [m.conversation_id as string, m.last_read_at as string])
+    (myMemberships ?? []).map((m) => [
+      m.conversation_id as string,
+      m.last_read_at as string,
+    ]),
   );
 
   return enrichConversations(supabase, ids, lastReadByConvo);
@@ -33,7 +36,7 @@ export async function loadConversationsForUser(
 
 /** Admin oversight: every conversation in the org. last_read map empty (admin = silent). */
 export async function loadConversationsForAdmin(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<ConversationListItem[]> {
   const { data } = await supabase
     .from("conversations")
@@ -48,7 +51,7 @@ export async function loadConversationsForAdmin(
 async function enrichConversations(
   supabase: SupabaseClient,
   ids: string[],
-  lastReadByConvo: Map<string, string>
+  lastReadByConvo: Map<string, string>,
 ): Promise<ConversationListItem[]> {
   const [convosRes, membersRes] = await Promise.all([
     supabase
@@ -59,7 +62,7 @@ async function enrichConversations(
     supabase
       .from("conversation_members")
       .select(
-        "conversation_id, user_id, profile:profiles!conversation_members_user_id_fkey(id, full_name, email, avatar_url, department, role)"
+        "conversation_id, user_id, profile:profiles!conversation_members_user_id_fkey(id, full_name, email, avatar_url, department, role)",
       )
       .in("conversation_id", ids),
   ]);
@@ -97,7 +100,7 @@ async function enrichConversations(
         .limit(1)
         .maybeSingle();
       if (data) lastMessages.set(id, data as unknown as LastMessage);
-    })
+    }),
   );
 
   return convos.map((c) => {
@@ -120,7 +123,7 @@ async function enrichConversations(
 
 export async function loadConversation(
   supabase: SupabaseClient,
-  conversationId: string
+  conversationId: string,
 ): Promise<{
   conversation: Conversation | null;
   members: ChatProfile[];
@@ -134,10 +137,20 @@ export async function loadConversation(
     supabase
       .from("conversation_members")
       .select(
-        "user_id, profile:profiles!conversation_members_user_id_fkey(id, full_name, email, avatar_url, department, role)"
+        "user_id, profile:profiles!conversation_members_user_id_fkey(id, full_name, email, avatar_url, department, role)",
       )
       .eq("conversation_id", conversationId),
   ]);
+
+  if (convoRes.error) {
+    console.error(
+      "[chat] loadConversation — conversations error:",
+      convoRes.error,
+    );
+  }
+  if (membersRes.error) {
+    console.error("[chat] loadConversation — members error:", membersRes.error);
+  }
 
   const conversation = (convoRes.data ?? null) as Conversation | null;
   type Row = { user_id: string; profile: ChatProfile | null };
@@ -151,24 +164,27 @@ export async function loadConversation(
 export async function loadMessages(
   supabase: SupabaseClient,
   conversationId: string,
-  limit = 100
+  limit = 100,
 ): Promise<MessageWithSender[]> {
   const { data } = await supabase
     .from("messages")
     .select(
-      "id, conversation_id, sender_id, body, kind, attachment_path, attachment_name, attachment_size, created_at, edited_at, deleted_at, sender:profiles!messages_sender_id_fkey(id, full_name, email, avatar_url, department, role)"
+      "id, conversation_id, sender_id, body, kind, attachment_path, attachment_name, attachment_size, created_at, edited_at, deleted_at, sender:profiles!messages_sender_id_fkey(id, full_name, email, avatar_url, department, role)",
     )
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true })
     .limit(limit);
 
   type Row = Message & { sender: ChatProfile | null };
-  return ((data ?? []) as unknown as Row[]).map((r) => ({ ...r, sender: r.sender }));
+  return ((data ?? []) as unknown as Row[]).map((r) => ({
+    ...r,
+    sender: r.sender,
+  }));
 }
 
 export function conversationDisplayTitle(
   item: { conversation: Conversation; members: ChatProfile[] },
-  viewerId: string | null
+  viewerId: string | null,
 ): string {
   if (item.conversation.title) return item.conversation.title;
   if (item.conversation.kind === "dm") {

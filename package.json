@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^5.2.2",
     "@mendable/firecrawl-js": "^4.18.5",
     "@react-email/components": "^1.0.12",
+    "@react-email/render": "^2.0.8",
     "@react-pdf/renderer": "^4.5.1",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.104.0",

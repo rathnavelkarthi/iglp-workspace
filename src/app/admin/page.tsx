@@ -2,8 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatMinutes, weekStart } from "@/lib/attendance/format";
-import { ArrowRight, Users, Clock3, ListChecks, AlertCircle } from "lucide-react";
-import { format } from "date-fns";
+import { ArrowRight, Users, Clock3, ListChecks, AlertCircle, Building2, Calendar } from "lucide-react";
+import { format, formatDistanceToNow } from "date-fns";
 import { PageEnter, StaggerList, StaggerItem } from "@/components/motion";
 
 export const dynamic = "force-dynamic";
@@ -17,11 +17,13 @@ export default async function AdminDashboard() {
   todayStart.setHours(0, 0, 0, 0);
 
   const [
-    { data: team, count: memberCount },
+    { count: memberCount },
     { data: weekLogs },
     { data: taskBuckets },
     { count: overdueCount },
     { data: recentMembers },
+    { count: clientCount },
+    { data: followups },
   ] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: false }).eq("is_active", true),
     supabase
@@ -39,6 +41,18 @@ export default async function AdminDashboard() {
       .select("id, full_name, email, department, role, last_sign_in_at, created_at")
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase.from("clients").select("id", { count: "exact", head: true }),
+    supabase
+      .from("client_followups")
+      .select(`
+        id, title, due_at, status, client_id, 
+        clients(company_name), 
+        assignee:profiles!client_followups_assigned_to_fkey(full_name, email)
+      `)
+      .eq("status", "open")
+      .lte("due_at", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString())
+      .order("due_at", { ascending: true })
+      .limit(10),
   ]);
 
   // Attendance summaries
@@ -79,11 +93,75 @@ export default async function AdminDashboard() {
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--color-border)] border border-[var(--color-border)] rounded-lg overflow-hidden">
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-px bg-[var(--color-border)] border border-[var(--color-border)] rounded-lg overflow-hidden">
         <Stat label="Team hours / week" value={formatMinutes(teamMinutes)} />
         <Stat label="Done this cycle" value={String(doneTasks)} />
+        <Stat label="Active Clients" value={String(clientCount ?? 0)} href="/admin/clients" />
         <Stat label="Week of" value={format(weekStart(), "MMM d")} />
       </div>
+
+      <section className="mt-10">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-xl">Upcoming follow-ups</h3>
+          <Link
+            href="/admin/clients"
+            className="inline-flex items-center gap-1 text-sm text-[var(--color-brand-700)] hover:text-[var(--color-brand-800)]"
+          >
+            All clients <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+
+        {!followups || followups.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-[var(--color-border-strong)] p-8 text-center bg-[var(--color-surface)]">
+            <p className="text-sm text-[var(--color-ink-muted)]">No follow-ups scheduled for the next 7 days.</p>
+          </div>
+        ) : (
+          <StaggerList className="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden bg-[var(--color-surface)]">
+            {followups.map((f: any) => {
+              const due = new Date(f.due_at);
+              const isPast = due < new Date();
+              return (
+                <StaggerItem key={f.id}>
+                  <Link
+                    href={`/admin/clients/${f.client_id}`}
+                    className="block px-4 py-3 hover:bg-[var(--color-surface-muted)] transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[var(--color-ink)] truncate">
+                          {f.title}
+                        </p>
+                        <p className="text-xs text-[var(--color-ink-subtle)] mt-0.5">
+                          {f.clients?.company_name || "Unknown client"}
+                        </p>
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <span
+                            className={`text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                              isPast
+                                ? "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+                                : "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+                            }`}
+                          >
+                            {isPast ? "Overdue" : "Upcoming"}
+                          </span>
+                          <span className="text-[10px] text-[var(--color-ink-muted)] font-mono uppercase">
+                            {format(due, "MMM d, h:mm a")} ({formatDistanceToNow(due, { addSuffix: true })})
+                          </span>
+                        </div>
+                      </div>
+                      {f.assignee && (
+                        <div className="text-[10px] font-mono uppercase text-[var(--color-ink-subtle)] bg-[var(--color-surface-muted)] px-1.5 py-0.5 rounded border border-[var(--color-border)]">
+                          {f.assignee.full_name?.split(" ")[0] || f.assignee.email.split("@")[0]}
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                </StaggerItem>
+              );
+            })}
+          </StaggerList>
+        )}
+      </section>
 
       <section className="mt-10">
         <div className="flex items-center justify-between mb-4">

@@ -15,7 +15,7 @@ import type {
 function displayTitleFor(
   conversation: Conversation,
   members: ChatProfile[],
-  viewerId: string
+  viewerId: string,
 ): string {
   if (conversation.title) return conversation.title;
   if (conversation.kind === "dm") {
@@ -75,23 +75,25 @@ export function ChatWindow({
       .then((res) => {
         if (cancelled) return;
         if (!res.conversation || !res.isMember) {
-          setError("Conversation not available.");
+          setError(res.error ?? "Conversation not available.");
           return;
         }
         setSnap(res);
       })
-      .catch(() => {
-        if (!cancelled) setError("Could not load conversation.");
+      .catch((err) => {
+        if (!cancelled) {
+          console.error("[chat-window] load error:", err);
+          setError("Could not load conversation.");
+        }
       });
     return () => {
       cancelled = true;
     };
   }, [conversationId]);
 
-  const title =
-    snap?.conversation
-      ? displayTitleFor(snap.conversation, snap.members, viewerId)
-      : "Loading…";
+  const title = snap?.conversation
+    ? displayTitleFor(snap.conversation, snap.members, viewerId)
+    : "Loading…";
   const initials = initialsFor(title);
 
   const sizeClasses = fullscreen
@@ -124,7 +126,7 @@ export function ChatWindow({
           {snap?.conversation ? (
             <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--color-ink-subtle)] truncate">
               {snap.conversation.kind === "dm"
-                ? snap.members.find((m) => m.id !== viewerId)?.email ?? ""
+                ? (snap.members.find((m) => m.id !== viewerId)?.email ?? "")
                 : `${snap.members.length} member${
                     snap.members.length === 1 ? "" : "s"
                   }`}

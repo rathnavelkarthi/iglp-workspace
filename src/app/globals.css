@@ -11,6 +11,7 @@
   --color-canvas: #fafaf9;
   --color-surface: #ffffff;
   --color-surface-muted: #f5f5f4;
+  --color-surface-hover: #ededeb;
   --color-border: #e7e5e4;
   --color-border-strong: #d6d3d1;
   --color-ink: #0c0a09;
@@ -49,13 +50,15 @@
   /* Shadows — restrained */
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
-  --shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --shadow-md:
+    0 4px 10px -2px rgb(0 0 0 / 0.06), 0 2px 4px -2px rgb(0 0 0 / 0.04);
 }
 
 .dark {
   --color-canvas: #0a0a0a;
   --color-surface: #111110;
   --color-surface-muted: #1a1a18;
+  --color-surface-hover: #222220;
   --color-border: #26262433;
   --color-border-strong: #3f3f3c;
   --color-ink: #fafaf9;
@@ -78,7 +81,7 @@
     background-color: #0d3a6e;
     background-image:
       linear-gradient(to bottom, rgba(8, 40, 90, 0.55), rgba(8, 40, 90, 0.65)),
-      url('/backround.png');
+      url("/backround.png");
     background-size: cover;
     background-position: center top;
     background-attachment: fixed;
@@ -90,7 +93,9 @@
   }
 
   /* Editorial headings — serif, tight tracking, generous weight */
-  h1, h2, h3 {
+  h1,
+  h2,
+  h3 {
     font-family: var(--font-serif);
     letter-spacing: -0.02em;
     font-weight: 500;
@@ -113,14 +118,14 @@
 /* Subtle grid texture for hero / empty states */
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 /* Glassmorphism card surface — used on login/landing panels */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(20px) saturate(1.4);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -132,7 +137,7 @@
   background: rgba(10, 35, 80, 0.72);
   backdrop-filter: blur(24px) saturate(1.5);
   -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  border-right: 1px solid rgba(255, 255, 255, 0.10);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 /* Header glass */
@@ -140,5 +145,61 @@
   background: rgba(10, 35, 80, 0.65);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ─── Form Controls ──────────────────────────────────────────────────────── */
+@layer components {
+  .input {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand-500);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-brand-500) 15%, transparent);
+  }
+
+  .input::placeholder {
+    color: var(--color-ink-subtle);
+  }
+
+  .input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background-color: var(--color-surface-muted);
+  }
+
+  /* Custom chevron for selects */
+  select.input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2378716c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.625rem center;
+    padding-right: 2.25rem;
+    cursor: pointer;
+  }
+
+  textarea.input {
+    resize: vertical;
+    min-height: 4rem;
+  }
+}
+
+/* Dark-mode input surface */
+.dark .input {
+  background-color: var(--color-surface-muted);
 }
