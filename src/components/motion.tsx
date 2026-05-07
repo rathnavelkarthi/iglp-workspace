@@ -60,7 +60,11 @@ export function StaggerItem({
     <motion.div
       variants={{
         hidden: { opacity: 0, y: 6 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.3, ease: "easeOut" },
+        },
       }}
       className={className}
     >
@@ -82,23 +86,28 @@ export function SlidePanel({
   return (
     <AnimatePresence>
       {open && (
-        <div className="md:hidden fixed inset-0 z-40">
-          <motion.button
-            type="button"
-            aria-label="Close menu"
+        <div className="md:hidden fixed inset-0 z-50">
+          {/* Backdrop */}
+          <motion.div
+            aria-hidden="true"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-0 bg-[color:rgb(0_0_0/0.4)]"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
+          {/* Drawer — uses glass-sidebar so it matches the desktop nav exactly */}
           <motion.aside
             initial={{ x: "-100%" }}
             animate={{ x: 0 }}
             exit={{ x: "-100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 300 }}
-            className="absolute left-0 top-0 bottom-0 w-64 flex flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] shadow-md"
+            transition={{ type: "spring", damping: 30, stiffness: 320 }}
+            className="absolute left-0 top-0 bottom-0 w-72 flex flex-col glass-sidebar shadow-2xl"
+            style={{
+              paddingTop: "env(safe-area-inset-top)",
+              paddingBottom: "env(safe-area-inset-bottom)",
+            }}
           >
             {children}
           </motion.aside>

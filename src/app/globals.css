@@ -203,3 +203,53 @@
 .dark .input {
   background-color: var(--color-surface-muted);
 }
+
+/* ─── Mobile / PWA ───────────────────────────────────────────────────────── */
+
+/* Remove tap highlight on interactive elements (Android/iOS) */
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent iOS from zooming on input focus (requires font-size >= 16px) */
+@media screen and (max-width: 767px) {
+  .input,
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Safe-area padding utilities — use with env() for notch/Dynamic Island */
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Prevent rubber-band overscroll on the root (the page body shouldn't bounce) */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* Smooth momentum scroll on scrollable containers */
+.overflow-y-auto,
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Glass sidebar on mobile should be full height including safe area */
+.glass-sidebar {
+  min-height: 100dvh;
+}
