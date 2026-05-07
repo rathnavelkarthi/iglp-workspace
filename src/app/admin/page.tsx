@@ -2,7 +2,15 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatMinutes, weekStart } from "@/lib/attendance/format";
-import { ArrowRight, Users, Clock3, ListChecks, AlertCircle, Building2, Calendar } from "lucide-react";
+import {
+  ArrowRight,
+  Users,
+  Clock3,
+  ListChecks,
+  AlertCircle,
+  Building2,
+  Calendar,
+} from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
 import { PageEnter, StaggerList, StaggerItem } from "@/components/motion";
 
@@ -25,12 +33,15 @@ export default async function AdminDashboard() {
     { count: clientCount },
     { data: followups },
   ] = await Promise.all([
-    supabase.from("profiles").select("id", { count: "exact", head: false }).eq("is_active", true),
+    supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: false })
+      .eq("is_active", true),
     supabase
       .from("attendance_logs")
       .select("user_id, clock_in, duration_minutes, clock_out")
       .gte("clock_in", ws),
-    supabase.from("tasks").select("id, status"),
+    supabase.from("tasks").select("id, status, department"),
     supabase
       .from("tasks")
       .select("id", { count: "exact", head: true })
@@ -38,19 +49,26 @@ export default async function AdminDashboard() {
       .neq("status", "done"),
     supabase
       .from("profiles")
-      .select("id, full_name, email, department, role, last_sign_in_at, created_at")
+      .select(
+        "id, full_name, email, department, role, last_sign_in_at, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(5),
     supabase.from("clients").select("id", { count: "exact", head: true }),
     supabase
       .from("client_followups")
-      .select(`
-        id, title, due_at, status, client_id, 
-        clients(company_name), 
+      .select(
+        `
+        id, title, due_at, status, client_id,
+        clients(company_name),
         assignee:profiles!client_followups_assigned_to_fkey(full_name, email)
-      `)
+      `,
+      )
       .eq("status", "open")
-      .lte("due_at", new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString())
+      .lte(
+        "due_at",
+        new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      )
       .order("due_at", { ascending: true })
       .limit(10),
   ]);
@@ -59,14 +77,23 @@ export default async function AdminDashboard() {
   const activeNow = new Set<string>();
   let teamMinutes = 0;
   const todayUsers = new Set<string>();
-  for (const l of (weekLogs ?? []) as { user_id: string; clock_in: string; clock_out: string | null; duration_minutes: number | null }[]) {
+  for (const l of (weekLogs ?? []) as {
+    user_id: string;
+    clock_in: string;
+    clock_out: string | null;
+    duration_minutes: number | null;
+  }[]) {
     if (!l.clock_out) activeNow.add(l.user_id);
     if (l.clock_out && l.duration_minutes) teamMinutes += l.duration_minutes;
     if (new Date(l.clock_in) >= todayStart) todayUsers.add(l.user_id);
   }
 
   // Task summary
-  const tasks = (taskBuckets ?? []) as { id: string; status: string }[];
+  const tasks = (taskBuckets ?? []) as {
+    id: string;
+    status: string;
+    department: string | null;
+  }[];
   const openTasks = tasks.filter((t) => t.status !== "done").length;
   const doneTasks = tasks.filter((t) => t.status === "done").length;
 
@@ -81,9 +108,24 @@ export default async function AdminDashboard() {
       </p>
 
       <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--color-border)] border border-[var(--color-border)] rounded-lg overflow-hidden">
-        <Stat icon={<Clock3 className="size-4" />} label="On the clock" value={String(activeNow.size)} href="/admin/attendance" />
-        <Stat icon={<Users className="size-4" />} label="Worked today" value={String(todayUsers.size)} href="/admin/attendance" />
-        <Stat icon={<ListChecks className="size-4" />} label="Open tasks" value={String(openTasks)} href="/admin/tasks" />
+        <Stat
+          icon={<Clock3 className="size-4" />}
+          label="On the clock"
+          value={String(activeNow.size)}
+          href="/admin/attendance"
+        />
+        <Stat
+          icon={<Users className="size-4" />}
+          label="Worked today"
+          value={String(todayUsers.size)}
+          href="/admin/attendance"
+        />
+        <Stat
+          icon={<ListChecks className="size-4" />}
+          label="Open tasks"
+          value={String(openTasks)}
+          href="/admin/tasks"
+        />
         <Stat
           icon={<AlertCircle className="size-4" />}
           label="Overdue"
@@ -96,7 +138,11 @@ export default async function AdminDashboard() {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-px bg-[var(--color-border)] border border-[var(--color-border)] rounded-lg overflow-hidden">
         <Stat label="Team hours / week" value={formatMinutes(teamMinutes)} />
         <Stat label="Done this cycle" value={String(doneTasks)} />
-        <Stat label="Active Clients" value={String(clientCount ?? 0)} href="/admin/clients" />
+        <Stat
+          label="Active Clients"
+          value={String(clientCount ?? 0)}
+          href="/admin/clients"
+        />
         <Stat label="Week of" value={format(weekStart(), "MMM d")} />
       </div>
 
@@ -113,7 +159,9 @@ export default async function AdminDashboard() {
 
         {!followups || followups.length === 0 ? (
           <div className="rounded-lg border border-dashed border-[var(--color-border-strong)] p-8 text-center bg-[var(--color-surface)]">
-            <p className="text-sm text-[var(--color-ink-muted)]">No follow-ups scheduled for the next 7 days.</p>
+            <p className="text-sm text-[var(--color-ink-muted)]">
+              No follow-ups scheduled for the next 7 days.
+            </p>
           </div>
         ) : (
           <StaggerList className="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden bg-[var(--color-surface)]">
@@ -145,13 +193,15 @@ export default async function AdminDashboard() {
                             {isPast ? "Overdue" : "Upcoming"}
                           </span>
                           <span className="text-[10px] text-[var(--color-ink-muted)] font-mono uppercase">
-                            {format(due, "MMM d, h:mm a")} ({formatDistanceToNow(due, { addSuffix: true })})
+                            {format(due, "MMM d, h:mm a")} (
+                            {formatDistanceToNow(due, { addSuffix: true })})
                           </span>
                         </div>
                       </div>
                       {f.assignee && (
                         <div className="text-[10px] font-mono uppercase text-[var(--color-ink-subtle)] bg-[var(--color-surface-muted)] px-1.5 py-0.5 rounded border border-[var(--color-border)]">
-                          {f.assignee.full_name?.split(" ")[0] || f.assignee.email.split("@")[0]}
+                          {f.assignee.full_name?.split(" ")[0] ||
+                            f.assignee.email.split("@")[0]}
                         </div>
                       )}
                     </div>
@@ -186,7 +236,11 @@ export default async function AdminDashboard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-[var(--color-ink)] truncate">
-                      {m.full_name ?? <span className="italic text-[var(--color-ink-subtle)]">Pending</span>}
+                      {m.full_name ?? (
+                        <span className="italic text-[var(--color-ink-subtle)]">
+                          Pending
+                        </span>
+                      )}
                     </p>
                     <p className="text-xs text-[var(--color-ink-subtle)] font-mono truncate">
                       {m.email}
@@ -227,12 +281,19 @@ function Stat({
         {icon}
         <p className="text-xs font-mono uppercase tracking-widest">{label}</p>
       </div>
-      <p className={`mt-2 text-2xl font-serif ${warn ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]"}`}>{value}</p>
+      <p
+        className={`mt-2 text-2xl font-serif ${warn ? "text-[var(--color-danger)]" : "text-[var(--color-ink)]"}`}
+      >
+        {value}
+      </p>
     </div>
   );
   if (!href) return body;
   return (
-    <Link href={href} className="block hover:bg-[var(--color-surface-muted)] transition-colors">
+    <Link
+      href={href}
+      className="block hover:bg-[var(--color-surface-muted)] transition-colors"
+    >
       {body}
     </Link>
   );
@@ -242,7 +303,9 @@ function EmptyTeam() {
   return (
     <div className="rounded-lg border border-dashed border-[var(--color-border-strong)] p-10 text-center bg-[var(--color-surface)]">
       <p className="text-[var(--color-ink)] mb-1">No teammates yet.</p>
-      <p className="text-sm text-[var(--color-ink-muted)] mb-4">Invite your first employee to get started.</p>
+      <p className="text-sm text-[var(--color-ink-muted)] mb-4">
+        Invite your first employee to get started.
+      </p>
       <Link
         href="/admin/team"
         className="inline-flex items-center gap-1.5 rounded-md bg-[var(--color-ink)] hover:bg-[var(--color-ink-muted)] px-3.5 py-2 text-[var(--color-canvas)] text-sm font-medium transition-colors"
@@ -253,7 +316,83 @@ function EmptyTeam() {
   );
 }
 
-function DeptBreakdown({ tasksAll }: { tasksAll: { id: string; status: string }[] }) {
+function DeptBreakdown({
+  tasksAll,
+}: {
+  tasksAll: { id: string; status: string; department: string | null }[];
+}) {
   if (tasksAll.length === 0) return null;
-  return null; // placeholder; chart comes in Phase 8 polish
+
+  const depts = new Map<string, { total: number; done: number }>();
+  for (const t of tasksAll) {
+    const key = t.department ?? "unassigned";
+    const curr = depts.get(key) ?? { total: 0, done: 0 };
+    curr.total++;
+    if (t.status === "done") curr.done++;
+    depts.set(key, curr);
+  }
+
+  const entries = Array.from(depts.entries())
+    .sort((a, b) => b[1].total - a[1].total)
+    .slice(0, 8);
+
+  const maxTotal = Math.max(...entries.map(([, v]) => v.total), 1);
+
+  const DEPT_LABELS: Record<string, string> = {
+    "web-dev": "Web Dev",
+    "app-dev": "App Dev",
+    research: "Research",
+    "smm-analysis": "SMM Analysis",
+    "smm-marketing": "SMM Marketing",
+    "digital-marketing": "Digital Mktg",
+    operations: "Operations",
+    unassigned: "Unassigned",
+  };
+
+  return (
+    <section className="mt-10">
+      <h3 className="text-xl mb-4">Tasks by department</h3>
+      <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6 space-y-4">
+        {entries.map(([dept, { total, done }]) => {
+          const pct = Math.round((done / total) * 100);
+          const totalWidth = Math.round((total / maxTotal) * 100);
+          const doneWidth = Math.round((done / maxTotal) * 100);
+          return (
+            <div key={dept}>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs font-mono uppercase tracking-wider text-[var(--color-ink-muted)]">
+                  {DEPT_LABELS[dept] ?? dept}
+                </span>
+                <span className="text-xs font-mono text-[var(--color-ink-subtle)]">
+                  {done}/{total} · {pct}%
+                </span>
+              </div>
+              <div className="relative h-2 rounded-full overflow-hidden bg-[var(--color-surface-muted)]">
+                {/* total bar (open = muted) */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-[var(--color-border-strong)] transition-all duration-700"
+                  style={{ width: `${totalWidth}%` }}
+                />
+                {/* done bar (emerald) on top */}
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-[var(--color-brand-500)] transition-all duration-700"
+                  style={{ width: `${doneWidth}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+        <div className="pt-2 flex items-center gap-5 text-[10px] font-mono uppercase tracking-wider text-[var(--color-ink-subtle)]">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[var(--color-brand-500)]" />
+            Done
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[var(--color-border-strong)]" />
+            Open
+          </span>
+        </div>
+      </div>
+    </section>
+  );
 }

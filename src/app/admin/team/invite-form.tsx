@@ -15,7 +15,9 @@ const DEPARTMENTS = [
   { value: "operations", label: "Operations" },
 ];
 
-export function InviteForm() {
+type InviteFormProps = { roles: { id: string; name: string }[] };
+
+export function InviteForm({ roles }: InviteFormProps) {
   const [state, action, pending] = useActionState(inviteTeammate, null);
   const [role, setRole] = useState<"employee" | "admin" | "intern">("employee");
 
@@ -47,7 +49,7 @@ export function InviteForm() {
         />
       </Field>
 
-      <Field label="Role">
+      <Field label="Access role">
         <select
           name="role"
           value={role}
@@ -77,6 +79,20 @@ export function InviteForm() {
         </Field>
       ) : (
         <input type="hidden" name="department" value="" />
+      )}
+
+      {/* Display role — sourced from the roles table, purely cosmetic */}
+      {roles.length > 0 && (
+        <Field label="Display role">
+          <select name="role_id" defaultValue="" className="input">
+            <option value="">None</option>
+            {roles.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </Field>
       )}
 
       {role === "admin" ? (

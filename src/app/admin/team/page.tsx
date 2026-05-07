@@ -1,6 +1,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { InviteForm } from "./invite-form";
 import { MemberRow } from "./member-row";
+import { RolesSection } from "./roles-section";
 import { PageEnter } from "@/components/motion";
 
 export default async function TeamPage() {
@@ -8,15 +9,21 @@ export default async function TeamPage() {
   const {
     data: { user: viewer },
   } = await supabase.auth.getUser();
-  const { data: members } = await supabase
-    .from("profiles")
-    .select(
-      "id, email, full_name, role, department, last_sign_in_at, invited_at, is_active"
-    )
-    .order("created_at", { ascending: false });
+
+  const [{ data: members }, { data: roles }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select(
+        "id, email, full_name, role, role_id, department, last_sign_in_at, invited_at, is_active",
+      )
+      .order("created_at", { ascending: false }),
+    supabase.from("roles").select("id, name, description").order("name"),
+  ]);
+
+  const safeRoles = roles ?? [];
 
   return (
-    <PageEnter className="max-w-5xl">
+    <PageEnter className="max-w-6xl">
       <p className="text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-brand-700)] mb-3">
         Team
       </p>
@@ -26,17 +33,21 @@ export default async function TeamPage() {
         first sign-in and use it going forward.
       </p>
 
-      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-8">
-        {/* Invite */}
-        <section className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-          <h3 className="text-lg mb-1">Invite a teammate</h3>
-          <p className="text-sm text-[var(--color-ink-muted)] mb-5">
-            They&apos;ll receive an invite email to set up their password.
-          </p>
-          <InviteForm />
-        </section>
+      <div className="mt-10 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 items-start">
+        {/* Left column: Invite form + Roles manager */}
+        <div className="flex flex-col gap-5">
+          <section className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+            <h3 className="text-lg mb-1">Invite a teammate</h3>
+            <p className="text-sm text-[var(--color-ink-muted)] mb-5">
+              They&apos;ll receive an invite email to set up their password.
+            </p>
+            <InviteForm roles={safeRoles} />
+          </section>
 
-        {/* List */}
+          <RolesSection roles={safeRoles} />
+        </div>
+
+        {/* Right column: Member list */}
         <section>
           <h3 className="text-lg mb-4">
             Members{" "}
@@ -52,7 +63,12 @@ export default async function TeamPage() {
           ) : (
             <ul className="rounded-lg border border-[var(--color-border)] divide-y divide-[var(--color-border)] overflow-hidden bg-[var(--color-surface)]">
               {members.map((m) => (
-                <MemberRow key={m.id} member={m} viewerId={viewer?.id ?? null} />
+                <MemberRow
+                  key={m.id}
+                  member={m}
+                  viewerId={viewer?.id ?? null}
+                  roles={safeRoles}
+                />
               ))}
             </ul>
           )}
