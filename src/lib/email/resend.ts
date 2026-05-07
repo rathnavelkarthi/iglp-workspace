@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getAppUrl } from "@/lib/url";
 
 let client: Resend | null = null;
 
@@ -17,5 +18,5 @@ export function getFromAddress(): string {
 }
 
 export function appUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  return getAppUrl();
 }

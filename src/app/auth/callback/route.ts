@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAppUrl } from "@/lib/url";
 
 /**
  * Auth callback. Handles BOTH email link flows:
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type") as EmailOtpType | null;
   const nextParam = url.searchParams.get("next") ?? "/app";
-  const origin = process.env.NEXT_PUBLIC_APP_URL ?? url.origin;
+  const origin = process.env.NEXT_PUBLIC_APP_URL ? getAppUrl() : url.origin;
 
   if (!code && !tokenHash) {
     return NextResponse.redirect(

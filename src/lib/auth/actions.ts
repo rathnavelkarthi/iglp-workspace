@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
+import { getAppUrl } from "@/lib/url";
 
 /* ------------------------------------------------------------------ */
 /* Magic-link sign-in (admin first login only)                        */
@@ -38,7 +39,7 @@ export async function signInWithMagicLink(
   }
 
   const supabase = await createSupabaseServerClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
   const nextPath =
     parsed.data.next && parsed.data.next.startsWith("/")
       ? parsed.data.next

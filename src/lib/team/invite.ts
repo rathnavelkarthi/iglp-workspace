@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
+import { getAppUrl } from "@/lib/url";
 
 const DEPARTMENTS = [
   "web-dev",
@@ -61,7 +62,7 @@ export async function inviteTeammate(
 
   const { email, full_name, role, department } = parsed.data;
   const supabase = createSupabaseAdminClient();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
   const next = role === "admin" ? "/admin" : "/app";
 
   const { error } = await supabase.auth.admin.inviteUserByEmail(email, {
@@ -107,7 +108,7 @@ export async function resendInvite(
     return { ok: false, message: "User not found." };
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
   const next = profile.role === "admin" ? "/admin" : "/app";
 
   const { error } = await supabase.auth.admin.inviteUserByEmail(profile.email, {

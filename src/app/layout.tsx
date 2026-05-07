@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Instrument_Serif, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
+import { getAppUrl } from "@/lib/url";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -29,9 +30,7 @@ export const metadata: Metadata = {
   },
   description:
     "Internal workspace for the IGLP team — attendance, weekly tasks, and deliverables in one place.",
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(getAppUrl()),
 };
 
 export default function RootLayout({
