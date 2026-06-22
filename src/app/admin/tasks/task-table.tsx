@@ -51,12 +51,16 @@ export function TaskTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--color-border)]">
-            {tasks.map((t) => (
+            {tasks.map((t) => {
+              const overdue = isOverdue(t);
+              return (
               <tr
                 key={t.id}
-                className="hover:bg-[var(--color-surface-muted)]/50 transition-colors"
+                className={`hover:bg-[var(--color-surface-muted)]/50 transition-colors ${
+                  overdue ? "bg-red-50/60" : ""
+                }`}
               >
-                <td className="px-4 py-3">
+                <td className={`px-4 py-3 ${overdue ? "border-l-2 border-l-red-500" : ""}`}>
                   <p className="text-[var(--color-ink)] truncate max-w-md">
                     {t.title}
                   </p>
@@ -75,8 +79,21 @@ export function TaskTable({
                 <td className="px-4 py-3">
                   <PriorityPill priority={t.priority} />
                 </td>
-                <td className="px-4 py-3 text-xs font-mono text-[var(--color-ink-muted)]">
-                  {t.due_date ? format(new Date(t.due_date), "MMM d") : "—"}
+                <td className="px-4 py-3 text-xs font-mono">
+                  {t.due_date ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={overdue ? "text-red-700 font-semibold" : "text-[var(--color-ink-muted)]"}>
+                        {format(new Date(t.due_date), "MMM d")}
+                      </span>
+                      {overdue && (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] uppercase tracking-wider">
+                          Overdue
+                        </span>
+                      )}
+                    </span>
+                  ) : (
+                    <span className="text-[var(--color-ink-muted)]">—</span>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex items-center gap-2">
@@ -91,17 +108,24 @@ export function TaskTable({
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>
 
       {/* Mobile cards */}
       <div className="md:hidden space-y-3">
-        {tasks.map((t) => (
+        {tasks.map((t) => {
+          const overdue = isOverdue(t);
+          return (
           <div
             key={t.id}
-            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4"
+            className={`rounded-lg border bg-[var(--color-surface)] p-4 ${
+              overdue
+                ? "border-red-300 border-l-4 border-l-red-500 bg-red-50/40"
+                : "border-[var(--color-border)]"
+            }`}
           >
             <div className="flex items-start justify-between gap-3 mb-2">
               <div className="min-w-0 flex-1">
@@ -127,20 +151,35 @@ export function TaskTable({
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <StatusPill status={t.status} />
               <PriorityPill priority={t.priority} />
-              <span className="font-mono text-[var(--color-ink-muted)]">
+              <span
+                className={`font-mono ${
+                  overdue ? "text-red-700 font-semibold" : "text-[var(--color-ink-muted)]"
+                }`}
+              >
                 {t.due_date
                   ? format(new Date(t.due_date), "MMM d")
                   : "No due date"}
               </span>
+              {overdue && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[10px] uppercase tracking-wider">
+                  Overdue
+                </span>
+              )}
             </div>
             <p className="mt-2 text-xs text-[var(--color-ink-subtle)]">
               {t.assignee?.full_name ?? t.assignee?.email ?? "Unassigned"}
             </p>
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
+}
+
+function isOverdue(t: { due_date: string | null; status: Task["status"] }) {
+  if (!t.due_date || t.status === "done") return false;
+  return new Date(t.due_date) < new Date();
 }
 
 function StatusPill({ status }: { status: Task["status"] }) {

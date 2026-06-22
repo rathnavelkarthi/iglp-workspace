@@ -22,7 +22,7 @@ export default async function LoginPage({
         <div className="flex items-center gap-2">
           <span className="inline-block size-2.5 rounded-full bg-[var(--color-brand-400)] shadow-[0_0_8px_var(--color-brand-400)]" />
           <span className="font-mono text-sm tracking-tight text-white/80">
-            iglp / workspace
+            lams / workspace
           </span>
         </div>
 
@@ -55,7 +55,7 @@ export default async function LoginPage({
         {/* Mobile logo */}
         <div className="absolute top-0 left-0 right-0 md:hidden glass-header h-14 flex items-center px-4 gap-2">
           <span className="inline-block size-2 rounded-full bg-[var(--color-brand-400)]" />
-          <span className="font-mono text-sm text-white/80">iglp / workspace</span>
+          <span className="font-mono text-sm text-white/80">lams / workspace</span>
         </div>
 
         <PageEnter className="w-full max-w-sm mt-14 md:mt-0">

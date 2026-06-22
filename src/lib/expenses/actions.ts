@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  createSupabaseServerClient,
+  createSupabaseAdminClient,
+} from "@/lib/supabase/server";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
 import { parseReceipt, type ReceiptExtraction } from "./ocr";
 import type { ExpenseStatus } from "./types";
@@ -35,7 +38,10 @@ const CreateExpenseSchema = z.object({
     .string()
     .trim()
     .min(1, "Amount required")
-    .refine((v) => !Number.isNaN(Number(v)) && Number(v) >= 0, "Invalid amount"),
+    .refine(
+      (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
+      "Invalid amount",
+    ),
   currency: z.string().trim().min(1).max(8).default("INR"),
   category: CategoryEnum.default("other"),
   description: z.string().trim().min(1, "Description required").max(500),
@@ -53,10 +59,14 @@ type ReceiptInfo = {
   extracted_text: string | null;
 };
 
+// Accept both the anon (server) client and the service-role (admin) client —
+// they are structurally identical since both call createServerClient from @supabase/ssr.
+type AnySupabaseClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
+
 async function uploadReceipt(
-  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  supabase: AnySupabaseClient,
   userId: string,
-  receipt: File
+  receipt: File,
 ): Promise<ReceiptInfo | { error: string }> {
   if (receipt.size > MAX_RECEIPT_BYTES) {
     return { error: "Receipt too large (10MB max)." };
@@ -103,7 +113,7 @@ async function uploadReceipt(
 /* ------------------------------------------------------------------ */
 export async function createExpense(
   _prev: ExpenseState | null,
-  formData: FormData
+  formData: FormData,
 ): Promise<ExpenseState> {
   const profile = await requireUser();
   const parsed = CreateExpenseSchema.safeParse({
@@ -115,7 +125,10 @@ export async function createExpense(
     project_tag: formData.get("project_tag") ?? "",
   });
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -164,7 +177,10 @@ const AdminCreateExpenseSchema = z.object({
     .string()
     .trim()
     .min(1, "Amount required")
-    .refine((v) => !Number.isNaN(Number(v)) && Number(v) >= 0, "Invalid amount"),
+    .refine(
+      (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
+      "Invalid amount",
+    ),
   currency: z.string().trim().min(1).max(8).default("INR"),
   category: CategoryEnum.default("other"),
   description: z.string().trim().min(1, "Description required").max(500),
@@ -175,8 +191,11 @@ const AdminCreateExpenseSchema = z.object({
 
 export async function adminCreateExpense(
   _prev: ExpenseState | null,
-  formData: FormData
+  formData: FormData,
 ): Promise<ExpenseState> {
+  // requireAdmin() verifies the caller is a real active admin at the app layer.
+  // We then use the service-role client for DB/storage so RLS never blocks
+  // admin operations (e.g. inserting an expense for a different employee).
   const admin = await requireAdmin();
   const parsed = AdminCreateExpenseSchema.safeParse({
     user_id: formData.get("user_id") ?? "",
@@ -189,20 +208,24 @@ export async function adminCreateExpense(
     status: (formData.get("status") ?? "pending") as string,
   });
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
   }
 
-  const supabase = await createSupabaseServerClient();
+  // Service-role client: bypasses RLS for all admin writes.
+  const adminDb = createSupabaseAdminClient() as unknown as AnySupabaseClient;
 
   let receiptInfo: ReceiptInfo | null = null;
   const receipt = formData.get("receipt");
   if (receipt instanceof File && receipt.size > 0) {
-    const result = await uploadReceipt(supabase, parsed.data.user_id, receipt);
+    const result = await uploadReceipt(adminDb, parsed.data.user_id, receipt);
     if ("error" in result) return { ok: false, message: result.error };
     receiptInfo = result;
   }
 
-  const { error } = await supabase.from("expenses").insert({
+  const { error } = await adminDb.from("expenses").insert({
     user_id: parsed.data.user_id,
     amount: Number(parsed.data.amount),
     currency: parsed.data.currency,
@@ -221,7 +244,7 @@ export async function adminCreateExpense(
 
   if (error) {
     if (receiptInfo) {
-      await supabase.storage.from("receipts").remove([receiptInfo.path]);
+      await adminDb.storage.from("receipts").remove([receiptInfo.path]);
     }
     return { ok: false, message: error.message };
   }
@@ -240,7 +263,10 @@ const UpdateExpenseSchema = z.object({
     .string()
     .trim()
     .min(1)
-    .refine((v) => !Number.isNaN(Number(v)) && Number(v) >= 0, "Invalid amount"),
+    .refine(
+      (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
+      "Invalid amount",
+    ),
   currency: z.string().trim().min(1).max(8),
   category: CategoryEnum,
   description: z.string().trim().min(1).max(500),
@@ -252,8 +278,9 @@ const UpdateExpenseSchema = z.object({
 
 export async function updateExpense(
   _prev: ExpenseState | null,
-  formData: FormData
+  formData: FormData,
 ): Promise<ExpenseState> {
+  // Service-role client so admin updates are never blocked by RLS.
   const admin = await requireAdmin();
   const parsed = UpdateExpenseSchema.safeParse({
     id: formData.get("id") ?? "",
@@ -267,11 +294,14 @@ export async function updateExpense(
     review_note: formData.get("review_note") ?? "",
   });
   if (!parsed.success) {
-    return { ok: false, message: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return {
+      ok: false,
+      message: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const adminDb = createSupabaseAdminClient() as unknown as AnySupabaseClient;
+  const { error } = await adminDb
     .from("expenses")
     .update({
       amount: Number(parsed.data.amount),
@@ -299,7 +329,7 @@ export async function updateExpense(
 export async function setExpenseStatus(
   id: string,
   status: ExpenseStatus,
-  note?: string
+  note?: string,
 ): Promise<ExpenseState> {
   const admin = await requireAdmin();
   const parsed = z
@@ -307,8 +337,8 @@ export async function setExpenseStatus(
     .safeParse({ id, status });
   if (!parsed.success) return { ok: false, message: "Invalid" };
 
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const adminDb = createSupabaseAdminClient() as unknown as AnySupabaseClient;
+  const { error } = await adminDb
     .from("expenses")
     .update({
       status: parsed.data.status,
@@ -328,16 +358,19 @@ export async function setExpenseStatus(
 /* Delete (own pending or admin)                                        */
 /* ------------------------------------------------------------------ */
 export async function deleteExpense(id: string): Promise<ExpenseState> {
-  await requireUser();
+  const profile = await requireUser();
+  // Use anon client so RLS enforces own-pending-or-admin delete rule.
   const supabase = await createSupabaseServerClient();
   const { data: row } = await supabase
     .from("expenses")
-    .select("receipt_path")
+    .select("receipt_path, user_id, status")
     .eq("id", id)
     .maybeSingle();
 
   if (row?.receipt_path) {
-    await supabase.storage.from("receipts").remove([row.receipt_path]);
+    // Use admin client for storage removal so admins can delete any receipt.
+    const adminDb = createSupabaseAdminClient() as unknown as AnySupabaseClient;
+    await adminDb.storage.from("receipts").remove([row.receipt_path]);
   }
 
   const { error } = await supabase.from("expenses").delete().eq("id", id);
@@ -352,7 +385,7 @@ export async function deleteExpense(id: string): Promise<ExpenseState> {
 /* Signed URL for a receipt                                             */
 /* ------------------------------------------------------------------ */
 export async function getReceiptUrl(
-  storagePath: string
+  storagePath: string,
 ): Promise<{ url: string | null; error?: string }> {
   await requireUser();
   const supabase = await createSupabaseServerClient();

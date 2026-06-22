@@ -59,7 +59,7 @@ export function WorkspaceShell({
         <div className="flex items-center gap-2.5">
           <span className="inline-block size-2.5 rounded-full bg-[var(--color-brand-400)] shadow-[0_0_8px_var(--color-brand-400)]" />
           <span className="font-mono text-sm tracking-tight text-white/80">
-            iglp / workspace
+            lams / workspace
           </span>
         </div>
         <button

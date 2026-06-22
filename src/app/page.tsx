@@ -11,7 +11,7 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <span className="inline-block size-2.5 rounded-full bg-[var(--color-brand-400)] shadow-[0_0_8px_var(--color-brand-400)]" />
             <span className="font-mono text-sm tracking-tight text-white/90">
-              iglp / workspace
+              lams / workspace
             </span>
           </div>
           <nav className="flex items-center gap-3 sm:gap-6 text-sm text-white/70">
@@ -38,7 +38,7 @@ export default function LandingPage() {
           <PageEnter className="max-w-2xl">
             <p className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.18em] text-[var(--color-brand-300)] mb-6">
               <span className="inline-block size-1.5 rounded-full bg-[var(--color-brand-400)] animate-pulse shadow-[0_0_6px_var(--color-brand-400)]" />
-              Internal · IGLP team only
+              Internal · LAMS team only
             </p>
             <h1 className="text-4xl sm:text-5xl md:text-6xl leading-[1.05] text-white drop-shadow-md">
               The quiet workspace
@@ -49,7 +49,7 @@ export default function LandingPage() {
             </h1>
             <p className="mt-6 text-base sm:text-lg text-white/60 max-w-xl leading-relaxed">
               Attendance, tasks, research, media, expenses and real-time chat —
-              all in one place for the IGLP team.
+              all in one place for the LAMS team.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
               <Link
@@ -106,7 +106,7 @@ export default function LandingPage() {
 
       <footer className="glass-header">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-12 flex items-center justify-between text-xs text-white/40">
-          <span className="font-mono">© IGLP · internal build</span>
+          <span className="font-mono">© LAMS · internal build</span>
           <span className="font-mono">v0.1.0</span>
         </div>
       </footer>

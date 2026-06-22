@@ -26,13 +26,13 @@ export function EmailLayout({
           <Section style={styles.header}>
             <Text style={styles.logo}>
               <span style={styles.logoDot} />
-              iglp / workspace
+              lams / workspace
             </Text>
           </Section>
           {children}
           <Hr style={styles.hr} />
           <Text style={styles.footer}>
-            IGLP Workspace · Internal communications only.
+            LAMS Workspace · Internal communications only.
           </Text>
         </Container>
       </Body>

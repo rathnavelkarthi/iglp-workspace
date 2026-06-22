@@ -75,7 +75,7 @@ export async function sendInviteEmail(params: {
 }) {
   return sendEmailCore({
     to: params.to,
-    subject: "You've been invited to IGLP Workspace",
+    subject: "You've been invited to LAMS Workspace",
     react: InviteEmail({ magicLink: params.magicLink, invitedBy: params.invitedBy }),
     metadata: { type: "invite" },
   });

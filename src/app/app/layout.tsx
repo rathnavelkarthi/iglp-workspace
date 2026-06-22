@@ -12,6 +12,7 @@ import {
   MessageSquare,
   CalendarDays,
   Package,
+  BookOpen,
 } from "lucide-react";
 
 export default async function EmployeeLayout({
@@ -36,6 +37,11 @@ export default async function EmployeeLayout({
           href: "/app/tasks",
           label: "Tasks",
           icon: <ListChecks className="size-4" />,
+        },
+        {
+          href: "/app/journal",
+          label: "Journal",
+          icon: <BookOpen className="size-4" />,
         },
         {
           href: "/app/chat",

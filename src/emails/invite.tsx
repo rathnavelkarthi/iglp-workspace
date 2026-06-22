@@ -9,10 +9,10 @@ export function InviteEmail({
   invitedBy?: string;
 }) {
   return (
-    <EmailLayout preview="You've been invited to the IGLP workspace">
+    <EmailLayout preview="You've been invited to LAMS Workspace">
       <Heading style={h1}>Welcome to the workspace.</Heading>
       <Text style={p}>
-        {invitedBy ? `${invitedBy} added you to IGLP's internal workspace.` : "You've been added to IGLP's internal workspace."}
+        {invitedBy ? `${invitedBy} added you to LAMS's internal workspace.` : "You've been added to LAMS's internal workspace."}
         {" "}
         Click the button below to set up your profile and get started.
       </Text>

@@ -48,7 +48,7 @@ export async function GET() {
     {
       status: allOk ? "ok" : "degraded",
       timestamp: new Date().toISOString(),
-      app: process.env.NEXT_PUBLIC_APP_NAME ?? "IGLP Workspace",
+      app: process.env.NEXT_PUBLIC_APP_NAME ?? "LAMS Workspace",
       checks,
     },
     { status: allOk ? 200 : 503 }

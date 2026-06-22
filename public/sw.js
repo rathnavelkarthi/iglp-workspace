@@ -1,5 +1,5 @@
 /**
- * IGLP Workspace — Service Worker
+ * LAMS Workspace — Service Worker
  * Strategy:
  *   /_next/static/** → Cache-first (content-addressed, safe to cache forever)
  *   /api/**          → Network-only (always fresh)
@@ -144,7 +144,7 @@ function offlineShell() {
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Offline · IGLP Workspace</title>
+  <title>Offline · LAMS Workspace</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{min-height:100dvh;display:flex;align-items:center;justify-content:center;

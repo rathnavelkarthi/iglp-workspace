@@ -32,7 +32,7 @@ export default async function SetPasswordPage() {
         <div className="flex items-center gap-2">
           <span className="inline-block size-2.5 rounded-full bg-[var(--color-brand-500)]" />
           <span className="font-mono text-sm tracking-tight">
-            iglp / workspace
+            lams / workspace
           </span>
         </div>
 

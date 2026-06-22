@@ -94,7 +94,7 @@ export async function signInWithPassword(
   }
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
@@ -103,24 +103,23 @@ export async function signInWithPassword(
     return { ok: false, message: "Invalid email or password." };
   }
 
-  // Check role to decide destination
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (user) {
+  // Use the user returned directly from signInWithPassword to avoid
+  // a second getUser() call against the read-only Server-Action cookie state,
+  // which previously caused a redirection loop.
+  let destination = "/app";
+  if (data?.user) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("role")
-      .eq("id", user.id)
+      .eq("id", data.user.id)
       .maybeSingle();
 
     if (profile?.role === "admin") {
-      redirect("/admin");
+      destination = "/admin";
     }
   }
 
-  redirect("/app");
+  redirect(destination);
 }
 
 /* ------------------------------------------------------------------ */

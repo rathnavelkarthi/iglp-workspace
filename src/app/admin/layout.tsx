@@ -16,6 +16,7 @@ import {
   Award,
   CalendarDays,
   Package,
+  BookOpen,
 } from "lucide-react";
 
 export default async function AdminLayout({
@@ -64,6 +65,11 @@ export default async function AdminLayout({
           href: "/admin/tasks",
           label: "Tasks",
           icon: <ListChecks className="size-4" />,
+        },
+        {
+          href: "/admin/journal",
+          label: "Journal",
+          icon: <BookOpen className="size-4" />,
         },
         {
           href: "/admin/chat",

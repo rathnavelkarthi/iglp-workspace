@@ -26,18 +26,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "IGLP Workspace",
-    template: "%s · IGLP Workspace",
+    default: "LAMS Workspace",
+    template: "%s · LAMS Workspace",
   },
   description:
-    "Internal workspace for the IGLP team — attendance, weekly tasks, and deliverables in one place.",
+    "Internal workspace for the LAMS team — attendance, weekly tasks, and deliverables in one place.",
   metadataBase: new URL(getAppUrl()),
 
   // PWA / install prompt metadata
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "IGLP",
+    title: "LAMS",
     statusBarStyle: "black-translucent",
     startupImage: [],
   },

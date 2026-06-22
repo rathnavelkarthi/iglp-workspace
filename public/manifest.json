@@ -1,7 +1,7 @@
 {
-  "name": "IGLP Workspace",
-  "short_name": "IGLP",
-  "description": "Internal workspace for the IGLP team — attendance, tasks, and deliverables.",
+  "name": "LAMS Workspace",
+  "short_name": "LAMS",
+  "description": "Internal workspace for the LAMS team — attendance, tasks, and deliverables.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
